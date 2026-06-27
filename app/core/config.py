@@ -18,7 +18,13 @@ class Settings(BaseSettings):
     # App
     app_name: str = "Issue Tracker API"
     debug: bool = False
-    cors_origins: list[str] = ["http://localhost:3000", "http://localhost:5173"]
+    # Stored as a plain string to avoid pydantic-settings v2 JSON-parsing list fields.
+    # Use settings.cors_origins_list wherever a list is needed.
+    cors_origins: str = "http://localhost:3000,http://localhost:5173"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
 
 @lru_cache
