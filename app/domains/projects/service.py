@@ -4,15 +4,20 @@ from app.domains.projects.schemas import ProjectCreate
 from app.domains.users.models import User
 
 
+async def get_user_projects(session: AsyncSession, user: User):
+    return await repository.get_all_user_projects(session, user.id)
+
+
 async def create_project(session: AsyncSession, new_project: ProjectCreate, user: User):
     project = await repository.create_project(
         session,
         name=new_project.name,
         key=new_project.key,
         description=new_project.description,
-        owner_id=user.id
+        owner_id=user.id,
     )
-    await repository.add_member(session, project_id=project.id, user_id=user.id, role="owner")
+    await repository.add_member(
+        session, project_id=project.id, user_id=user.id, role="owner"
+    )
 
     return project
-

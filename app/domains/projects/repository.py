@@ -21,4 +21,9 @@ async def get_project_members(session: AsyncSession, project_id: int) -> list[Pr
     )
     return list(result.scalars().all())
 
+async def get_all_user_projects(session: AsyncSession, user_id: int) -> list[Project]:
+    result = await session.execute(
+        select(Project).join(ProjectMember).where(ProjectMember.user_id == user_id)
+    )
+    return list(result.scalars().all())
 
