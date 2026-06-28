@@ -1,27 +1,28 @@
-from datetime import datetime, timedelta
-from jose import jwt
-from passlib.context import CryptContext
+from datetime import UTC, datetime, timedelta
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+import bcrypt
+from jose import jwt
+
+from app.core.config import settings
 
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    return bcrypt.checkpw(plain_password.encode(), hashed_password.encode())
 
 def _create_token(data: dict, expires_delta: timedelta) -> str:
-    payload = {**data, "exp": datetime.utcnow() + expires_delta}
+    payload = {**data, "exp": datetime.now(UTC) + expires_delta}
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 
-def create_access_token(user_id: str) -> str:
+def create_access_token(user_id: int) -> str:
     return _create_token(
         {"sub": str(user_id), "type": "access"}, 
         timedelta(minutes=settings.access_token_expire_minutes)
     )
 
-def create_refresh_token(user_id: str) -> str:
+def create_refresh_token(user_id: int) -> str:
     return _create_token(
         {"sub": str(user_id), "type": "refresh"},
         timedelta(days=settings.refresh_token_expire_days)

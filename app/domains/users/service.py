@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, NotFoundError
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.core.security import hash_password
 from app.domains.users import repository
 from app.domains.users.models import User
@@ -33,7 +33,10 @@ async def get_all_users(session: AsyncSession, skip: int, limit: int) -> list[Us
     return await repository.get_all(session, skip=skip, limit=limit)
 
 
-async def update_user(session: AsyncSession, user_id: int, data: UserUpdate) -> User:
+async def update_user(session: AsyncSession, user_id: int, data: UserUpdate, current_user: User) -> User:
+    if current_user.id != user_id and not current_user.is_superuser:
+        raise ForbiddenError()
+
     user = await get_user(session, user_id)
     changes = data.model_dump(exclude_unset=True)
 
