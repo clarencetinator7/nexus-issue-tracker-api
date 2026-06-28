@@ -10,6 +10,32 @@ async def create_project(session: AsyncSession, **kwargs) -> Project:
     return project
 
 
+async def update_project(
+    session: AsyncSession, project_id: int, **kwargs
+) -> Project | None:
+    result = await session.execute(select(Project).where(Project.id == project_id))
+    project = result.scalars().first()
+    if not project:
+        return None
+
+    for key, value in kwargs.items():
+        setattr(project, key, value)
+
+    await session.flush()
+    return project
+
+
+async def delete_project(session: AsyncSession, project_id: int) -> bool:
+    result = await session.execute(select(Project).where(Project.id == project_id))
+    project = result.scalars().first()
+    if not project:
+        return False
+
+    await session.delete(project)
+    await session.flush()
+    return True
+
+
 async def add_member(session: AsyncSession, **kwargs) -> ProjectMember:
     member = ProjectMember(**kwargs)
     session.add(member)
@@ -18,12 +44,14 @@ async def add_member(session: AsyncSession, **kwargs) -> ProjectMember:
 
 
 async def get_project_members(
-    session: AsyncSession, project_id: int
-) -> list[ProjectMember]:
+    session: AsyncSession, project_id: int, user_id: int
+) -> ProjectMember | None:
     result = await session.execute(
-        select(ProjectMember).where(ProjectMember.project_id == project_id)
+        select(ProjectMember).where(
+            ProjectMember.project_id == project_id, ProjectMember.user_id == user_id
+        )
     )
-    return list(result.scalars().all())
+    return result.scalar_one_or_none()
 
 
 async def get_all_user_projects(session: AsyncSession, user_id: int) -> list[Project]:

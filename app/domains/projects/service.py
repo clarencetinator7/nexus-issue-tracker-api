@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.domains.projects import repository
-from app.domains.projects.schemas import ProjectCreate
+from app.domains.projects.schemas import ProjectCreate, ProjectUpdate
 from app.domains.users.models import User
 
 
@@ -25,3 +25,15 @@ async def create_project(session: AsyncSession, new_project: ProjectCreate, user
     )
 
     return project
+
+
+async def update_project(
+    session: AsyncSession, project_id: int, new_project: ProjectUpdate
+):
+    return await repository.update_project(
+        session, project_id, **new_project.model_dump(exclude_none=True)
+    )
+
+
+async def delete_project(session: AsyncSession, project_id: int):
+    return await repository.delete_project(session, project_id)
