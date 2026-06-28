@@ -1,14 +1,25 @@
-from pydantic import BaseModel
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict
 
 from app.domains.users.schemas import UserResponse
 
 
 class ProjectResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     name: str
     key: str
     description: str | None = None
-    owner: UserResponse
+
+
+class ProjectMembersResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    project_id: int
+    user: UserResponse
+    role: str
+    joined_at: datetime
 
 
 class ProjectCreate(BaseModel):

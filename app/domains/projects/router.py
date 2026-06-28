@@ -7,7 +7,12 @@ from app.domains.projects.dependencies import (
     require_project_member,
     require_project_owner,
 )
-from app.domains.projects.schemas import ProjectCreate, ProjectResponse, ProjectUpdate
+from app.domains.projects.schemas import (
+    ProjectCreate,
+    ProjectMembersResponse,
+    ProjectResponse,
+    ProjectUpdate,
+)
 from app.domains.users.models import User
 from app.domains.projects import service
 
@@ -66,3 +71,15 @@ async def delete_project(
     session: AsyncSession = Depends(get_db),
 ):
     return await service.delete_project(session, project_id)
+
+
+@router.get(
+    "/{project_id}/members",
+    response_model=list[ProjectMembersResponse],
+    dependencies=[Depends(require_project_member)],
+)
+async def get_project_members(
+    project_id: int,
+    session: AsyncSession = Depends(get_db),
+):
+    return await service.get_all_project_members(session, project_id)

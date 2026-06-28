@@ -1,6 +1,19 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from app.domains.projects.models import Project, ProjectMember
+
+
+async def get_all_user_projects(session: AsyncSession, user_id: int) -> list[Project]:
+    result = await session.execute(
+        select(Project).join(ProjectMember).where(ProjectMember.user_id == user_id)
+    )
+    return list(result.scalars().all())
+
+
+async def get_project_by_id(session: AsyncSession, project_id: int) -> Project | None:
+    result = await session.execute(select(Project).where(Project.id == project_id))
+    return result.scalars().first()
 
 
 async def create_project(session: AsyncSession, **kwargs) -> Project:
@@ -43,24 +56,23 @@ async def add_member(session: AsyncSession, **kwargs) -> ProjectMember:
     return member
 
 
-async def get_project_members(
+async def get_project_membership_by_user_id(
     session: AsyncSession, project_id: int, user_id: int
 ) -> ProjectMember | None:
     result = await session.execute(
-        select(ProjectMember).where(
-            ProjectMember.project_id == project_id, ProjectMember.user_id == user_id
-        )
+        select(ProjectMember)
+        .where(ProjectMember.project_id == project_id, ProjectMember.user_id == user_id)
+        .options(selectinload(ProjectMember.user))
     )
     return result.scalar_one_or_none()
 
 
-async def get_all_user_projects(session: AsyncSession, user_id: int) -> list[Project]:
+async def get_all_project_members(
+    session: AsyncSession, project_id: int
+) -> list[ProjectMember]:
     result = await session.execute(
-        select(Project).join(ProjectMember).where(ProjectMember.user_id == user_id)
+        select(ProjectMember)
+        .where(ProjectMember.project_id == project_id)
+        .options(selectinload(ProjectMember.user))
     )
     return list(result.scalars().all())
-
-
-async def get_project_by_id(session: AsyncSession, project_id: int) -> Project | None:
-    result = await session.execute(select(Project).where(Project.id == project_id))
-    return result.scalars().first()

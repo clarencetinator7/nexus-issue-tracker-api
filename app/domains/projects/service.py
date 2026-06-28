@@ -37,3 +37,7 @@ async def update_project(
 
 async def delete_project(session: AsyncSession, project_id: int):
     return await repository.delete_project(session, project_id)
+
+
+async def get_all_project_members(session: AsyncSession, project_id: int):
+    return await repository.get_all_project_members(session, project_id)
