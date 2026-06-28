@@ -8,6 +8,10 @@ async def get_user_projects(session: AsyncSession, user: User):
     return await repository.get_all_user_projects(session, user.id)
 
 
+async def get_user_project_by_id(session: AsyncSession, project_id: int):
+    return await repository.get_project_by_id(session, project_id)
+
+
 async def create_project(session: AsyncSession, new_project: ProjectCreate, user: User):
     project = await repository.create_project(
         session,
