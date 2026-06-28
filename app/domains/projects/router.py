@@ -9,6 +9,7 @@ from app.domains.projects.dependencies import (
 )
 from app.domains.projects.schemas import (
     ProjectCreate,
+    ProjectMemberAdd,
     ProjectMembersResponse,
     ProjectResponse,
     ProjectUpdate,
@@ -83,3 +84,16 @@ async def get_project_members(
     session: AsyncSession = Depends(get_db),
 ):
     return await service.get_all_project_members(session, project_id)
+
+
+@router.post(
+    "/{project_id}/members",
+    response_model=ProjectMembersResponse,
+    dependencies=[Depends(require_project_admin)],
+)
+async def add_project_member(
+    project_id: int,
+    data: ProjectMemberAdd,
+    session: AsyncSession = Depends(get_db),
+):
+    return await service.add_member(session, project_id, data)

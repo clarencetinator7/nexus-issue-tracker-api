@@ -12,6 +12,8 @@ class ProjectResponse(BaseModel):
     name: str
     key: str
     description: str | None = None
+    created_at: datetime
+    updated_at: datetime
 
 
 class ProjectMembersResponse(BaseModel):
@@ -32,3 +34,8 @@ class ProjectUpdate(BaseModel):
     name: str | None = None
     key: str | None = None
     description: str | None = None
+
+
+class ProjectMemberAdd(BaseModel):
+    user_id: int
+    role: str

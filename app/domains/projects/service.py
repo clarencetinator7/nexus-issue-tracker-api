@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.core.exceptions import ConflictError
 from app.domains.projects import repository
-from app.domains.projects.schemas import ProjectCreate, ProjectUpdate
+from app.domains.projects.schemas import ProjectCreate, ProjectMemberAdd, ProjectUpdate
 from app.domains.users.models import User
 
 
@@ -25,6 +26,22 @@ async def create_project(session: AsyncSession, new_project: ProjectCreate, user
     )
 
     return project
+
+
+async def add_member(
+    session: AsyncSession, project_id: int, new_member: ProjectMemberAdd
+):
+    # Check if the user is already a member of the project
+    existing_member = await repository.get_project_membership_by_user_id(
+        session, project_id, new_member.user_id
+    )
+
+    if existing_member:
+        raise ConflictError("User is already a member of the project.")
+
+    return await repository.add_member(
+        session, project_id=project_id, user_id=new_member.user_id, role=new_member.role
+    )
 
 
 async def update_project(

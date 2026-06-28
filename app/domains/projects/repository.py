@@ -53,6 +53,7 @@ async def add_member(session: AsyncSession, **kwargs) -> ProjectMember:
     member = ProjectMember(**kwargs)
     session.add(member)
     await session.flush()
+    await session.refresh(member, ["user"])
     return member
 
 
