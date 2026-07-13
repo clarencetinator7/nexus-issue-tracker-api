@@ -8,6 +8,9 @@ from app.domains.projects.dependencies import (
     require_project_owner,
 )
 from app.domains.projects.schemas import (
+    LabelCreate,
+    LabelResponse,
+    LabelUpdate,
     ProjectCreate,
     ProjectMemberAdd,
     ProjectMembersResponse,
@@ -97,3 +100,55 @@ async def add_project_member(
     session: AsyncSession = Depends(get_db),
 ):
     return await service.add_member(session, project_id, data)
+
+
+@router.get(
+    "/{project_id}/labels",
+    response_model=list[LabelResponse],
+    dependencies=[Depends(require_project_member)],
+)
+async def get_project_labels(
+    project_id: int,
+    session: AsyncSession = Depends(get_db),
+):
+    return await service.get_project_labels(session, project_id)
+
+
+@router.post(
+    "/{project_id}/labels",
+    response_model=LabelResponse,
+    dependencies=[Depends(require_project_admin)],
+)
+async def create_project_label(
+    project_id: int,
+    data: LabelCreate,
+    session: AsyncSession = Depends(get_db),
+):
+    return await service.create_project_label(session, project_id, data)
+
+
+@router.patch(
+    "/{project_id}/labels/{label_id}",
+    response_model=LabelResponse,
+    dependencies=[Depends(require_project_admin)],
+)
+async def update_project_label(
+    project_id: int,
+    label_id: int,
+    data: LabelUpdate,
+    session: AsyncSession = Depends(get_db),
+):
+    return await service.update_project_label(session, project_id, label_id, data)
+
+
+@router.delete(
+    "/{project_id}/labels/{label_id}",
+    status_code=204,
+    dependencies=[Depends(require_project_admin)],
+)
+async def delete_project_label(
+    project_id: int,
+    label_id: int,
+    session: AsyncSession = Depends(get_db),
+):
+    return await service.delete_project_label(session, project_id, label_id)

@@ -39,3 +39,21 @@ class ProjectUpdate(BaseModel):
 class ProjectMemberAdd(BaseModel):
     user_id: int
     role: str
+
+
+class LabelResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    color: str
+
+
+class LabelCreate(BaseModel):
+    name: str
+    color: str
+
+
+class LabelUpdate(BaseModel):
+    name: str | None = None
+    color: str | None = None

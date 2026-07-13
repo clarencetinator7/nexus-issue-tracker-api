@@ -5,6 +5,10 @@ from app.domains.auth.router import router as auth_router
 from app.domains.users.router import router as users_router
 from app.domains.projects.router import router as projects_router
 
+# Import all models so SQLAlchemy can resolve cross-domain relationships at startup
+import app.domains.issues.models  # noqa: F401
+import app.domains.comments.models  # noqa: F401
+
 app = FastAPI(title="Issue Tracker API", version="0.1.0")
 
 register_exception_handlers(app)

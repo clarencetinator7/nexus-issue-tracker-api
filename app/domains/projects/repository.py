@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
+from app.domains.issues.models import Label
 from app.domains.projects.models import Project, ProjectMember
 
 
@@ -77,3 +78,56 @@ async def get_all_project_members(
         .options(selectinload(ProjectMember.user))
     )
     return list(result.scalars().all())
+
+
+# ----- LABELS -----
+
+
+async def get_project_labels(session: AsyncSession, project_id: int) -> list[Label]:
+    result = await session.execute(select(Label).where(Label.project_id == project_id))
+    return list(result.scalars().all())
+
+
+async def create_project_label(
+    session: AsyncSession, project_id: int, **kwargs
+) -> Label:
+    label = Label(project_id=project_id, **kwargs)
+    session.add(label)
+    await session.flush()
+    await session.refresh(label)
+    return label
+
+
+async def update_project_label(
+    session: AsyncSession, project_id: int, label_id: int, **kwargs
+) -> Label | None:
+    result = await session.execute(
+        select(Label).where(Label.project_id == project_id, Label.id == label_id)
+    )
+    label = result.scalars().first()
+
+    if not label:
+        return None
+
+    for key, value in kwargs.items():
+        setattr(label, key, value)
+
+    await session.flush()
+    await session.refresh(label)
+    return label
+
+
+async def delete_project_label(
+    session: AsyncSession, project_id: int, label_id: int
+) -> bool:
+    result = await session.execute(
+        select(Label).where(Label.project_id == project_id, Label.id == label_id)
+    )
+    label = result.scalars().first()
+
+    if not label:
+        return False
+
+    await session.delete(label)
+    await session.flush()
+    return True

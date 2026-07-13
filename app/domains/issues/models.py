@@ -47,8 +47,12 @@ class Issue(Base, TimestampMixin):
     )
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), nullable=False)
     reporter_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
-    assignee_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
-    resolved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    assignee_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id"), nullable=True
+    )
+    resolved_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     project: Mapped["Project"] = relationship("Project")  # type: ignore[name-defined]
     reporter: Mapped["User"] = relationship("User", foreign_keys=[reporter_id])  # type: ignore[name-defined]
