@@ -1,11 +1,18 @@
+from __future__ import annotations
+
 from datetime import datetime
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Table, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domains.issues.enums import IssuePriority, IssueStatus, IssueType
 from app.shared.base_model import Base, TimestampMixin
+
+if TYPE_CHECKING:
+    from app.domains.projects.models import Project
+    from app.domains.users.models import User
+    from app.domains.comments.models import Comment
 
 # Association table — no ORM class needed, just a plain Table
 issue_label_table = Table(
@@ -54,12 +61,12 @@ class Issue(Base, TimestampMixin):
         DateTime(timezone=True), nullable=True
     )
 
-    project: Mapped["Project"] = relationship("Project")  # type: ignore[name-defined]
-    reporter: Mapped["User"] = relationship("User", foreign_keys=[reporter_id])  # type: ignore[name-defined]
-    assignee: Mapped[Optional["User"]] = relationship("User", foreign_keys=[assignee_id])  # type: ignore[name-defined]
+    project: Mapped["Project"] = relationship("Project")
+    reporter: Mapped["User"] = relationship("User", foreign_keys=[reporter_id])
+    assignee: Mapped[Optional["User"]] = relationship("User", foreign_keys=[assignee_id])
     labels: Mapped[list["Label"]] = relationship(
         "Label", secondary=issue_label_table, back_populates="issues"
     )
-    comments: Mapped[list["Comment"]] = relationship(  # type: ignore[name-defined]
+    comments: Mapped[list["Comment"]] = relationship(
         "Comment", back_populates="issue", cascade="all, delete-orphan"
     )
